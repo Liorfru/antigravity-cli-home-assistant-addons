@@ -71,7 +71,15 @@ echo ""
 
 # Launch Antigravity CLI (agy)
 AGY_BIN=$(which agy 2>/dev/null || find /root /usr /data -name "agy" -type f 2>/dev/null | head -n 1 || echo "agy")
-"$AGY_BIN"
+if [ "${AGY_REMOTE_CONTROL:-false}" = "true" ]; then
+    # Make sure the daemon is up (e.g. after first-time `agy login`)
+    if ! "$AGY_BIN" remote-control status 2>/dev/null | grep -q "Daemon status: active"; then
+        "$AGY_BIN" remote-control start --name "${AGY_REMOTE_CONTROL_NAME:-Home-Assistant}" || true
+    fi
+    "$AGY_BIN" --remote-control
+else
+    "$AGY_BIN"
+fi
 
 # When agy exits, show help and drop to bash
 show_shell_help

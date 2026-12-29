@@ -1,10 +1,10 @@
 ---
-name: Antigravity CLI
-description: Terminal interface for Google's Antigravity CLI (agy) with deep MCP integration
-version: "1.1.3"
+name: Antigravity CLI (Remote)
+description: Terminal interface for Google's Antigravity CLI (agy) with deep MCP integration and auto-start Remote Control
+version: "1.1.3-rc1"
 slug: antigravity_cli
 url: https://github.com/gplasky/antigravity-cli-home-assistant-addons
-image: ghcr.io/gplasky/antigravity-cli
+# NOTE: no `image:` key, so Home Assistant builds this fork locally from the Dockerfile
 arch:
   - aarch64
   - amd64
@@ -60,6 +60,10 @@ options:
   # Environment variables to inject into the container
   env_vars: []
 
+  # Antigravity Remote Control (auto-start daemon on add-on boot)
+  remote_control: true
+  remote_control_name: "Home-Assistant"
+
 schema:
   gemini_api_key: password?
   enable_ha_mcp: bool?
@@ -88,6 +92,10 @@ schema:
   env_vars:
     - name: str
       value: str
+
+  # Antigravity Remote Control
+  remote_control: bool
+  remote_control_name: str?
 
 # Exclude caches from backups
 backup_exclude:

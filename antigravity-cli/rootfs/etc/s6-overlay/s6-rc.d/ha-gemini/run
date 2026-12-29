@@ -91,6 +91,22 @@ get_theme() {
 
 THEME_JSON=$(get_theme "${TERMINAL_THEME}")
 
+# ==============================================================================
+# Remote Control: start the agy remote-control daemon at add-on startup so the
+# instance is reachable from antigravity.google.com / mobile without opening
+# the web terminal first. Requires a prior `agy login` (stored in /data).
+# ==============================================================================
+
+if [ "${AGY_REMOTE_CONTROL:-false}" = "true" ]; then
+    if agy remote-control status 2>/dev/null | grep -q "Daemon status: active"; then
+        bashio::log.info "Remote Control daemon already running"
+    else
+        bashio::log.info "Starting Remote Control daemon (${AGY_REMOTE_CONTROL_NAME})..."
+        agy remote-control start --name "${AGY_REMOTE_CONTROL_NAME}" \
+            || bashio::log.warning "Remote Control failed to start (run 'agy login' in the terminal first)"
+    fi
+fi
+
 bashio::log.info "Starting ttyd on port 8099 (Home Assistant ingress)..."
 
 # ==============================================================================

@@ -215,6 +215,16 @@ if [ "${PIP_PKG_COUNT}" -gt 0 ]; then
     /data/.local/share/gemini-venv/bin/pip install --no-cache-dir ${PIP_PKGS}
 fi
 
+# Remote Control configuration (consumed by ha-gemini and gemini-session.sh)
+REMOTE_CONTROL=$(bashio::config 'remote_control' || echo "false")
+REMOTE_CONTROL_NAME=$(bashio::config 'remote_control_name' || echo "")
+if [ -z "${REMOTE_CONTROL_NAME}" ] || [ "${REMOTE_CONTROL_NAME}" = "null" ]; then
+    REMOTE_CONTROL_NAME="Home-Assistant"
+fi
+printf 'export AGY_REMOTE_CONTROL=%q\n' "${REMOTE_CONTROL}" >> "${ENV_VARS_FILE}"
+printf 'export AGY_REMOTE_CONTROL_NAME=%q\n' "${REMOTE_CONTROL_NAME}" >> "${ENV_VARS_FILE}"
+bashio::log.info "Remote Control: ${REMOTE_CONTROL} (name: ${REMOTE_CONTROL_NAME})"
+
 chmod 600 "${ENV_VARS_FILE}"
 
 bashio::log.info "Gemini initialization complete"
