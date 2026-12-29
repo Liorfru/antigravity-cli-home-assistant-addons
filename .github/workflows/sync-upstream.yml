@@ -1,0 +1,33 @@
+name: Sync upstream
+
+# Daily merge of gplasky/antigravity-cli-home-assistant-addons into this fork.
+# If the merge conflicts, the job fails (GitHub emails you) and nothing is pushed.
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Merge upstream main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/gplasky/antigravity-cli-home-assistant-addons.git
+          git fetch upstream main
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "Already up to date."
+            exit 0
+          fi
+          git merge --no-edit upstream/main
+          git push origin HEAD:main
