@@ -5,6 +5,7 @@ env:
   APP_DIR: "antigravity-cli"
 
 on:
+  workflow_dispatch:
   pull_request:
     branches:
       - main
